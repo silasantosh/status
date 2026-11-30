@@ -1,0 +1,31 @@
+owner: silasantosh
+repo: status
+
+sites:
+  - name: Impact Connect (site)
+    url: https://impact-connect.in
+  - name: Impact Connect (API)
+    url: https://api.impact-connect.in/api/health
+  - name: in-meet (site)
+    url: https://in-meet.in
+  - name: in-meet (API)
+    url: https://api.in-meet.in/api/health
+  - name: in-media
+    url: https://in-media.in
+  - name: in-self
+    url: https://in-self.in
+  - name: in-feeds
+    url: https://in-feeds.in
+  - name: in-learn
+    url: https://in-learn.in
+  - name: in-collab
+    url: https://in-collab.in
+
+status-website:
+  baseUrl: /status
+  name: Impact Connect status
+  introTitle: "Live status of Impact Connect, in-meet, in-media, in-self, in-feeds, in-learn and in-collab"
+  introMessage: Checked every 5 minutes from public servers. Past incidents are listed below.
+  navbar:
+    - title: Status
+      href: /
