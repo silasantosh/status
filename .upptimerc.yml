@@ -21,11 +21,24 @@ sites:
     url: https://in-learn.in
   - name: in-collab
     url: https://in-collab.in
+  - name: ATG Foundation site (Pages)
+    url: https://atg-foundation-d6r.pages.dev
+  - name: ATG Foundation (main domain)
+    url: https://atgfoundation.org
+    expectedStatusCodes:
+      - 200
+      - 403
+  - name: ATG portal API
+    url: https://atg-portal-api.silasantosh.workers.dev/api/portal/ping
+    expectedStatusCodes:
+      - 401
+  - name: Opportunity engine
+    url: https://opportunity-engine.sila-santosh-kumar.workers.dev/health
 
 status-website:
   baseUrl: /status
   name: Impact Connect status
-  introTitle: "Live status of Impact Connect, in-meet, in-media, in-self, in-feeds, in-learn and in-collab"
+  introTitle: "Live status of Impact Connect, in-meet, in-media, in-self, in-feeds, in-learn, in-collab, ATG Foundation and the opportunity engine"
   introMessage: Checked every 5 minutes from public servers. Past incidents are listed below.
   navbar:
     - title: Status
