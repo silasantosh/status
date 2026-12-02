@@ -30,3 +30,13 @@ status-website:
   navbar:
     - title: Status
       href: /
+
+# Downtime alerts (Upptime native notifications).
+# The allowlist below must stay in sync with the GitHub secrets:
+#   NOTIFICATION_TELEGRAM = true
+#   NOTIFICATION_TELEGRAM_BOT_KEY = bot key from @BotFather
+#   NOTIFICATION_TELEGRAM_CHAT_ID = chat to alert
+secrets:
+  - NOTIFICATION_TELEGRAM
+  - NOTIFICATION_TELEGRAM_BOT_KEY
+  - NOTIFICATION_TELEGRAM_CHAT_ID
