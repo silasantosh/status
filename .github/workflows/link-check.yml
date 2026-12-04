@@ -8,12 +8,23 @@ permissions:
 jobs:
   lychee:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      # Only the 7 homepages below and the links printed on them are checked.
+      # Nothing is crawled further. Our own API hosts and database-backed
+      # paths are excluded so this never adds load to D1 or the workers.
       - uses: lycheeverse/lychee-action@v2
         with:
           args: >-
-            --no-progress --max-concurrency 4 --timeout 20 --max-retries 2
+            --no-progress --max-concurrency 2 --timeout 15 --max-retries 1
             --accept 200..=299,403,429
+            --exclude 'api\.'
+            --exclude 'workers\.dev'
+            --exclude '/api/'
+            --exclude '/company'
+            --exclude '/companies'
+            --exclude '/search'
+            --exclude '/mca'
             https://impact-connect.in https://in-meet.in https://in-media.in
             https://in-self.in https://in-feeds.in https://in-learn.in
             https://in-collab.in
