@@ -1,0 +1,32 @@
+name: Lighthouse (report only)
+on:
+  schedule:
+    - cron: "41 3 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Run Lighthouse on the live sites (no upload, no failing)
+        run: |
+          npm install -g @lhci/cli
+          lhci collect --numberOfRuns=1 \
+            --url=https://impact-connect.in \
+            --url=https://in-meet.in \
+            --url=https://in-media.in \
+            --url=https://in-self.in \
+            --url=https://in-feeds.in \
+            --url=https://in-learn.in \
+            --url=https://in-collab.in \
+            --settings.chromeFlags="--no-sandbox" || true
+          lhci upload --target=filesystem --outputDir=./lh-report || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: lh-report
+          if-no-files-found: warn
