@@ -1,11 +1,14 @@
 const { test, expect } = require('@playwright/test');
 const { siteConfig } = require('./helpers');
+const { watchChallenge, guarded } = require('./challenge');
 
 test.describe('card standard', () => {
   test('job cards: main source button + 6 icon tiles + counts', async ({ page }, testInfo) => {
     const site = siteConfig(testInfo);
     test.skip(!site.cards, 'no card UI on this site');
     const c = site.cards;
+    const challenge = watchChallenge(page);
+    await guarded(testInfo, challenge, async () => {
     await page.goto(c.listPath, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector(c.rowSel, { timeout: 30000 });
     const row = page.locator(c.rowSel).first();
@@ -19,6 +22,7 @@ test.describe('card standard', () => {
     // counts on chips under the tiles
     const countNodes = await row.locator('text=/^\\d+$/').count();
     expect(countNodes, 'numeric count chips under tiles').toBeGreaterThanOrEqual(4);
+    });
     await page.screenshot({ path: `results/shots/${testInfo.project.name}-cards.png` });
   });
 });

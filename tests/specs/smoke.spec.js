@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { siteConfig, watchErrors } = require('./helpers');
+const { watchChallenge } = require('./challenge');
 
 const cfg = siteConfig({ project: { name: process.env.PW_SITE || '' } });
 
@@ -10,6 +11,7 @@ const PROTECTED = (s) => s === 429 || s === 403;
 test.describe('smoke: main pages at 390x844', () => {
   test('every main page loads 200 with no page errors', async ({ page, request }, testInfo) => {
     const site = siteConfig(testInfo);
+    const challenge = watchChallenge(page);
     const failures = [];
     const rateLimited = [];
     for (const path of site.pages) {
@@ -30,6 +32,8 @@ test.describe('smoke: main pages at 390x844', () => {
       testInfo.annotations.push({ type: 'note', description: note });
       console.warn(note);
     }
+    // A Cloudflare challenge to a CI runner is not a site failure: skip, do not fail.
+    if (challenge.blocked) testInfo.skip(true, challenge.reason());
     expect(failures, failures.join('\n')).toEqual([]);
   });
 
@@ -42,6 +46,7 @@ test.describe('smoke: main pages at 390x844', () => {
 
   test('nav discovery: same-origin links from home load', async ({ page }, testInfo) => {
     const site = siteConfig(testInfo);
+    const challenge = watchChallenge(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const links = await page.evaluate(() => {
       const as = [...document.querySelectorAll('nav a[href^="/"], footer a[href^="/"]')];
@@ -54,6 +59,7 @@ test.describe('smoke: main pages at 390x844', () => {
       if (PROTECTED(resp.status())) { console.warn(`blocked by site protection from CI IPs (expected): ${href} (${resp.status()})`); continue; }
       if (resp.status() >= 400) failures.push(`${href}: ${resp.status()}`);
     }
+    if (challenge.blocked) testInfo.skip(true, challenge.reason());
     expect(failures, `broken nav links: ${failures.join(', ')}`).toEqual([]);
   });
 });
