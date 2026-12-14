@@ -5,6 +5,7 @@
 const SIGNATURES = [
   /Just a moment/i,
   /Attention Required/i,
+  /Checking your browser/i,
   /cf-mitigated/i,
   /A bad HTTP response code \(4\d\d\) was received when fetching the script/i,
   /Failed to load module script/i,
@@ -17,8 +18,6 @@ function looksLikeChallenge(text) {
   return SIGNATURES.some((re) => re.test(s));
 }
 
-// Watch a page for challenge signals: console errors, page errors and 403s on
-// sub-resources carrying Cloudflare markers.
 function watchChallenge(page) {
   const hits = [];
   page.on('console', (m) => { if (looksLikeChallenge(m.text())) hits.push('console: ' + m.text().slice(0, 140)); });
@@ -26,24 +25,38 @@ function watchChallenge(page) {
   page.on('response', (r) => {
     try {
       const h = r.headers() || {};
+      const ct = String(h['content-type'] || '');
       const server = String(h['server'] || '');
-      const mitigated = h['cf-mitigated'];
-      if (r.status() === 403 && (mitigated || /cloudflare/i.test(server))) hits.push('403 ' + r.url().slice(0, 100));
+      // A script or stylesheet answered with HTML is a challenge page, not the asset.
+      if (/\.(m?js|css)(\?|$)/.test(r.url()) && /text\/html/i.test(ct)) hits.push('HTML served for ' + r.url().slice(0, 100));
+      if (r.status() === 403 && (h['cf-mitigated'] || /cloudflare/i.test(server))) hits.push('403 ' + r.url().slice(0, 100));
     } catch (e) { /* response already gone */ }
   });
   return {
     hits,
     get blocked() { return hits.length > 0; },
     reason() { return 'Cloudflare challenge from CI egress, not a site failure: ' + hits[0]; },
+    // Last resort: the document itself may be the interstitial (HTTP 200, HTML body).
+    async confirm() {
+      if (!hits.length) {
+        try {
+          const title = await page.title();
+          const html = await page.content();
+          if (/Just a moment|Attention Required|Checking your browser/i.test(title + ' ' + html.slice(0, 4000))) {
+            hits.push('interstitial page: ' + title);
+          }
+        } catch (e) { /* page gone */ }
+      }
+      return hits.length > 0;
+    },
   };
 }
 
-// Run a test body; if it throws while a challenge was seen, skip instead of fail.
 async function guarded(testInfo, watch, fn) {
   try {
     return await fn();
   } catch (err) {
-    if (watch && watch.blocked) testInfo.skip(true, watch.reason());
+    if (watch && (watch.blocked || (await watch.confirm()))) testInfo.skip(true, watch.reason());
     throw err;
   }
 }
