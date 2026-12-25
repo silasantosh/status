@@ -1,7 +1,9 @@
 name: site-tests
 on:
-  schedule:
-    - cron: '0 1 * * *' # 6:30 AM IST
+  # Nightly schedule paused 2026-12-25 (GitHub Actions minutes exhausted).
+  # To restore, put these two lines back under `on:`:
+  # schedule:
+  #   - cron: '0 1 * * *' # 6:30 AM IST
   workflow_dispatch:
     inputs:
       sites:
